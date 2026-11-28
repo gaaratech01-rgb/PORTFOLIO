@@ -35,7 +35,7 @@ log() { printf "\n\033[1;34m▶ %s\033[0m\n" "$*"; }
 log "Paquets système"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q curl git nginx mariadb-server certbot ufw openssl ca-certificates
+apt-get install -y -q curl git nginx mariadb-server certbot ufw openssl ca-certificates dnsutils
 
 if ! command -v node >/dev/null || [[ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]]; then
   log "Node.js 22 LTS"
@@ -147,10 +147,12 @@ if [[ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
   TOKEN="check-$(openssl rand -hex 8)"
   mkdir -p /var/www/certbot/.well-known/acme-challenge
   echo "$TOKEN" > "/var/www/certbot/.well-known/acme-challenge/$TOKEN"
+  # Résolution via un DNS public (comme Let's Encrypt), sans dépendre du cache local du VPS
   for host in "$DOMAIN" "$WWW_DOMAIN"; do
-    if [[ "$(curl -4 -fsS -m 10 "http://$host/.well-known/acme-challenge/$TOKEN" 2>/dev/null)" != "$TOKEN" ]]; then
+    PUBLIC_IP="$(dig +short A "$host" @1.1.1.1 | grep -E '^[0-9.]+$' | tail -1)"
+    if [[ "$(curl -4 -fsS -m 10 --resolve "$host:80:${PUBLIC_IP:-0.0.0.0}" "http://$host/.well-known/acme-challenge/$TOKEN" 2>/dev/null)" != "$TOKEN" ]]; then
       echo "✗ http://$host ne répond pas depuis ce serveur."
-      echo "  IP de ce VPS : $(curl -4 -s -m 5 ifconfig.me) — IP du DNS : $(getent ahostsv4 "$host" | awk 'NR==1{print $1}')"
+      echo "  IP de ce VPS : $(curl -4 -s -m 5 ifconfig.me) — IP du DNS public : ${PUBLIC_IP:-introuvable}"
       echo "  Corrigez l'enregistrement DNS (A @ → IP du VPS, CNAME www → $DOMAIN), attendez la propagation, puis relancez."
       rm -f "/var/www/certbot/.well-known/acme-challenge/$TOKEN"
       exit 1
