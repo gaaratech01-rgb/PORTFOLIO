@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isDbConfigured } from "@/lib/db";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { LogoMark } from "@/components/layout/Logo";
 
@@ -23,14 +23,14 @@ export default function LoginPage() {
             <p className="text-xs text-slate-500">Espace administrateur</p>
           </div>
         </div>
-        {isSupabaseConfigured ? (
+        {isDbConfigured && process.env.AUTH_SECRET ? (
           <Suspense>
             <LoginForm />
           </Suspense>
         ) : (
           <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-            Supabase n&apos;est pas configuré. Renseignez <code>NEXT_PUBLIC_SUPABASE_URL</code> et{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> dans <code>.env.local</code> (voir le README), puis redémarrez le serveur.
+            La base de données n&apos;est pas configurée. Renseignez <code>DATABASE_URL</code> et <code>AUTH_SECRET</code> dans{" "}
+            <code>.env</code> (voir le README), puis redémarrez le serveur.
           </div>
         )}
       </div>

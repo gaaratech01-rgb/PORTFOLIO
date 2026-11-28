@@ -37,7 +37,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { serviceSchema, type ServiceFormValues } from "@/lib/admin-schemas";
-import { db, errorMessage, persistOrder, publish } from "@/lib/admin-api";
+import { createRow, deleteRow, listRows, patchRow, reorderRows, updateRow } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import type { ServiceRow } from "@/lib/types";
 import { cn, formatPrice, tr } from "@/lib/utils";
 import { useConfirm } from "./ConfirmProvider";
@@ -95,9 +96,12 @@ export function ServicesManager() {
   const v = watch();
 
   const load = async () => {
-    const { data, error } = await db().from("services").select("*").order("sort_order");
-    if (error) toast.error(errorMessage(error));
-    setRows((data as ServiceRow[]) ?? []);
+    try {
+      setRows(await call(listRows("services")));
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setRows([]);
+    }
   };
   useEffect(() => {
     load();
@@ -128,45 +132,46 @@ export function ServicesManager() {
 
   const onSubmit = async (values: ServiceFormValues) => {
     const payload = { ...values, currency: values.currency.toUpperCase() };
-    const supabase = db();
-    const { error } =
-      editing === "new"
-        ? await supabase.from("services").insert({ ...payload, sort_order: (rows?.length ?? 0) + 1 })
-        : await supabase
-            .from("services")
-            .update(payload)
-            .eq("id", (editing as ServiceRow).id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(editing === "new" ? createRow("services", payload) : updateRow("services", (editing as ServiceRow).id, payload));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     toast.success(editing === "new" ? "Service ajouté" : "Service mis à jour");
     setEditing(null);
     load();
-    publish();
   };
 
   const togglePublished = async (row: ServiceRow) => {
-    const { error } = await db().from("services").update({ published: !row.published }).eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(patchRow("services", row.id, { published: !row.published }));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.map((x) => (x.id === row.id ? { ...x, published: !x.published } : x)) ?? null);
     toast.success(row.published ? "Service masqué" : "Service publié");
-    publish();
   };
 
   const remove = async (row: ServiceRow) => {
     if (!(await confirm({ title: `Supprimer « ${tr(row.title, "fr")} » ?` }))) return;
-    const { error } = await db().from("services").delete().eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(deleteRow("services", row.id));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.filter((x) => x.id !== row.id) ?? null);
     toast.success("Service supprimé");
-    publish();
   };
 
   const reorder = async (next: ServiceRow[]) => {
     const prev = rows;
     setRows(next);
     try {
-      await persistOrder(
-        "services",
-        next.map((r) => r.id),
+      await call(
+        reorderRows(
+          "services",
+          next.map((r) => r.id),
+        ),
       );
     } catch (e) {
       setRows(prev);

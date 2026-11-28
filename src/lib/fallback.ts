@@ -37,7 +37,7 @@ export const fallbackTechnologies: TechnologyRow[] = [
   tech("JavaScript", "language", "javascript", 90, 3),
   tech("TypeScript", "language", "typescript", 85, 4),
   tech("PHP", "language", "php", 75, 5),
-  tech("SQL", "language", "postgresql", 78, 6),
+  tech("SQL", "language", "mariadb", 78, 6),
   tech("React", "framework", "react", 90, 7),
   tech("Next.js", "framework", "nextdotjs", 88, 8),
   tech("Tailwind CSS", "framework", "tailwindcss", 94, 9),
@@ -45,8 +45,8 @@ export const fallbackTechnologies: TechnologyRow[] = [
   tech("WordPress", "framework", "wordpress", 85, 11),
   tech("GSAP", "framework", "greensock", 82, 12),
   tech("Git", "tool", "git", 86, 13),
-  tech("Supabase", "tool", "supabase", 84, 14),
-  tech("Vercel", "tool", "vercel", 88, 15),
+  tech("Nginx", "tool", "nginx", 80, 14),
+  tech("Linux", "tool", "linux", 82, 15),
   tech("Figma", "design", "figma", 87, 16),
 ];
 
@@ -186,7 +186,7 @@ export const fallbackProjects: DemoProject[] = [
       en: "Demo project. Kafe Lakay showcases a complete online store: filterable catalog, immersive product pages, persistent cart and WhatsApp checkout. The goal: tell the story of Haitian coffee while making buying as simple as sending a message.",
       ht: "Pwojè demonstrasyon. Kafe Lakay montre yon boutik an liy konplè : katalòg ak filt, paj pwodwi, panye ak kòmand sou WhatsApp.",
     },
-    ["nextdotjs", "tailwindcss", "supabase", "typescript"],
+    ["nextdotjs", "tailwindcss", "mariadb", "typescript"],
   ),
   demo(
     2,
@@ -205,7 +205,7 @@ export const fallbackProjects: DemoProject[] = [
       en: "Demo project. An editorial showcase site with property search, full-screen gallery tours and appointment booking. Generous typography and large photography elevate every property.",
       ht: "Pwojè demonstrasyon. Yon sit vitrin ak rechèch kay, galri plen ekran ak randevou.",
     },
-    ["react", "greensock", "tailwindcss", "vercel"],
+    ["react", "greensock", "tailwindcss", "nginx"],
   ),
   demo(
     3,
@@ -243,6 +243,6 @@ export const fallbackProjects: DemoProject[] = [
       en: "Demo project. A web app with online enrollment, student portal, payment tracking and an admin dashboard.",
       ht: "Pwojè demonstrasyon. Yon aplikasyon web ak enskripsyon an liy, espas etidyan ak tablo bò.",
     },
-    ["nextdotjs", "nodedotjs", "postgresql", "supabase"],
+    ["nextdotjs", "nodedotjs", "nginx", "mariadb"],
   ),
 ];

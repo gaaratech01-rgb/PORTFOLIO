@@ -6,8 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { testimonialSchema, type TestimonialFormValues } from "@/lib/admin-schemas";
-import { db, errorMessage, persistOrder, publish } from "@/lib/admin-api";
-import { removeImage } from "@/lib/storage";
+import { createRow, deleteRow, listRows, patchRow, reorderRows, updateRow } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import type { TestimonialRow } from "@/lib/types";
 import { cn, tr } from "@/lib/utils";
 import { useConfirm } from "./ConfirmProvider";
@@ -49,9 +49,12 @@ export function TestimonialsManager() {
   const v = watch();
 
   const load = async () => {
-    const { data, error } = await db().from("testimonials").select("*").order("sort_order").order("created_at", { ascending: false });
-    if (error) toast.error(errorMessage(error));
-    setRows((data as TestimonialRow[]) ?? []);
+    try {
+      setRows(await call(listRows("testimonials")));
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setRows([]);
+    }
   };
   useEffect(() => {
     load();
@@ -67,47 +70,49 @@ export function TestimonialsManager() {
   };
 
   const onSubmit = async (values: TestimonialFormValues) => {
-    const payload = { ...values, company: values.company || null, photo_url: values.photo_url || null };
-    const supabase = db();
-    const { error } =
-      editing === "new"
-        ? await supabase.from("testimonials").insert({ ...payload, sort_order: (rows?.length ?? 0) + 1 })
-        : await supabase
-            .from("testimonials")
-            .update(payload)
-            .eq("id", (editing as TestimonialRow).id);
-    if (error) return toast.error(errorMessage(error));
+    const payload = { ...values };
+    try {
+      await call(
+        editing === "new" ? createRow("testimonials", payload) : updateRow("testimonials", (editing as TestimonialRow).id, payload),
+      );
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     toast.success(editing === "new" ? "Témoignage ajouté" : "Témoignage mis à jour");
     setEditing(null);
     load();
-    publish();
   };
 
   const togglePublished = async (row: TestimonialRow) => {
-    const { error } = await db().from("testimonials").update({ published: !row.published }).eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(patchRow("testimonials", row.id, { published: !row.published }));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.map((x) => (x.id === row.id ? { ...x, published: !x.published } : x)) ?? null);
     toast.success(row.published ? "Témoignage masqué" : "Témoignage publié");
-    publish();
   };
 
   const remove = async (row: TestimonialRow) => {
     if (!(await confirm({ title: `Supprimer l'avis de ${row.client_name} ?` }))) return;
-    const { error } = await db().from("testimonials").delete().eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
-    removeImage(row.photo_url);
+    try {
+      await call(deleteRow("testimonials", row.id));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.filter((x) => x.id !== row.id) ?? null);
     toast.success("Témoignage supprimé");
-    publish();
   };
 
   const reorder = async (next: TestimonialRow[]) => {
     const prev = rows;
     setRows(next);
     try {
-      await persistOrder(
-        "testimonials",
-        next.map((r) => r.id),
+      await call(
+        reorderRows(
+          "testimonials",
+          next.map((r) => r.id),
+        ),
       );
     } catch (e) {
       setRows(prev);

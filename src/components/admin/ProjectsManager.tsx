@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ProjectRow } from "@/lib/types";
-import { db, errorMessage, persistOrder, publish } from "@/lib/admin-api";
-import { removeImage } from "@/lib/storage";
+import { deleteRow, listRows, patchRow, reorderRows } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import { tr } from "@/lib/utils";
 import { useConfirm } from "./ConfirmProvider";
 import { SortableList } from "./SortableList";
@@ -19,13 +19,12 @@ export function ProjectsManager() {
   const [rows, setRows] = useState<Row[] | null>(null);
 
   const load = async () => {
-    const { data, error } = await db()
-      .from("projects")
-      .select("id, slug, title, client, year, category, cover_url, featured, status, sort_order")
-      .order("sort_order")
-      .order("created_at", { ascending: false });
-    if (error) toast.error(errorMessage(error));
-    setRows((data as Row[]) ?? []);
+    try {
+      setRows(await call(listRows("projects")));
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setRows([]);
+    }
   };
 
   useEffect(() => {
@@ -36,9 +35,11 @@ export function ProjectsManager() {
     const previous = rows;
     setRows(next);
     try {
-      await persistOrder(
-        "projects",
-        next.map((r) => r.id),
+      await call(
+        reorderRows(
+          "projects",
+          next.map((r) => r.id),
+        ),
       );
       toast.success("Ordre enregistré");
     } catch (e) {
@@ -48,14 +49,17 @@ export function ProjectsManager() {
   };
 
   const toggle = async (row: Row, field: "status" | "featured") => {
-    const patch = field === "status" ? { status: row.status === "published" ? "draft" : "published" } : { featured: !row.featured };
-    const { error } = await db().from("projects").update(patch).eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    const patch: { status?: "draft" | "published"; featured?: boolean } =
+      field === "status" ? { status: row.status === "published" ? "draft" : "published" } : { featured: !row.featured };
+    try {
+      await call(patchRow("projects", row.id, patch));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.map((x) => (x.id === row.id ? ({ ...x, ...patch } as Row) : x)) ?? null);
     toast.success(
       field === "status" ? (patch.status === "published" ? "Projet publié" : "Projet passé en brouillon") : "Mise en avant mise à jour",
     );
-    publish();
   };
 
   const remove = async (row: Row) => {
@@ -64,13 +68,13 @@ export function ProjectsManager() {
       message: "Le projet, sa galerie et ses liaisons seront définitivement supprimés.",
     });
     if (!ok) return;
-    const { data: images } = await db().from("project_images").select("url").eq("project_id", row.id);
-    const { error } = await db().from("projects").delete().eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
-    await Promise.allSettled([removeImage(row.cover_url), ...(images ?? []).map((i) => removeImage(i.url))]);
+    try {
+      await call(deleteRow("projects", row.id));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.filter((x) => x.id !== row.id) ?? null);
     toast.success("Projet supprimé");
-    publish();
   };
 
   return (

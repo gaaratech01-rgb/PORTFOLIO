@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { uploadImage } from "@/lib/storage";
+import { uploadImage } from "@/lib/admin-client";
 import { cn } from "@/lib/utils";
 
 interface Props {

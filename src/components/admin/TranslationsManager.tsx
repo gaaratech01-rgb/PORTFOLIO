@@ -8,7 +8,8 @@ import en from "@/messages/en.json";
 import ht from "@/messages/ht.json";
 import { locales, localeLabels, type Locale } from "@/i18n/routing";
 import type { TranslationRow } from "@/lib/types";
-import { db, errorMessage, publish } from "@/lib/admin-api";
+import { listTranslations, saveTranslations } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import { cn, flatten } from "@/lib/utils";
 import { Button, Input, LoadingBlock, PageHeader, Select, Textarea } from "./ui";
 
@@ -49,10 +50,14 @@ export function TranslationsManager() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await db().from("translations").select("key, fr, en, ht");
-      if (error) toast.error(errorMessage(error));
+      let data: TranslationRow[] = [];
+      try {
+        data = await call(listTranslations());
+      } catch (e) {
+        toast.error(errorMessage(e));
+      }
       const map: Overrides = {};
-      ((data as TranslationRow[]) ?? []).forEach((r) => (map[r.key] = { fr: r.fr, en: r.en, ht: r.ht }));
+      data.forEach((r) => (map[r.key] = { fr: r.fr, en: r.en, ht: r.ht }));
       setSaved(map);
     })();
   }, []);
@@ -82,14 +87,7 @@ export function TranslationsManager() {
     const toDelete = rows.filter((r) => !r.fr && !r.en && !r.ht).map((r) => r.key);
     const toUpsert = rows.filter((r) => r.fr || r.en || r.ht);
     try {
-      if (toUpsert.length) {
-        const { error } = await db().from("translations").upsert(toUpsert);
-        if (error) throw error;
-      }
-      if (toDelete.length) {
-        const { error } = await db().from("translations").delete().in("key", toDelete);
-        if (error) throw error;
-      }
+      await call(saveTranslations(toUpsert, toDelete));
       setSaved((s) => {
         const next = { ...s };
         toUpsert.forEach((r) => (next[r.key] = { fr: r.fr, en: r.en, ht: r.ht }));
@@ -97,7 +95,6 @@ export function TranslationsManager() {
         return next;
       });
       setDraft({});
-      await publish();
       toast.success(`${rows.length} texte(s) enregistré(s)`);
     } catch (e) {
       toast.error(errorMessage(e));

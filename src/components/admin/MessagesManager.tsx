@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Phone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import fr from "@/messages/fr.json";
-import { db, errorMessage } from "@/lib/admin-api";
+import { deleteRow, listRows, patchRow } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import type { MessageRow, MessageStatus } from "@/lib/types";
 import { cn, whatsappLink } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/ui/Icons";
@@ -27,9 +28,12 @@ export function MessagesManager() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await db().from("messages").select("*").order("created_at", { ascending: false });
-      if (error) toast.error(errorMessage(error));
-      setRows((data as MessageRow[]) ?? []);
+      try {
+        setRows(await call(listRows("messages")));
+      } catch (e) {
+        toast.error(errorMessage(e));
+        setRows([]);
+      }
     })();
   }, []);
 
@@ -40,8 +44,11 @@ export function MessagesManager() {
   }, [rows]);
 
   const setStatus = async (row: MessageRow, status: MessageStatus) => {
-    const { error } = await db().from("messages").update({ status }).eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(patchRow("messages", row.id, { status }));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.map((x) => (x.id === row.id ? { ...x, status } : x)) ?? null);
     toast.success(`Statut : ${statusLabel[status]}`);
     router.refresh(); // met à jour le compteur de la barre latérale
@@ -49,8 +56,11 @@ export function MessagesManager() {
 
   const remove = async (row: MessageRow) => {
     if (!(await confirm({ title: `Supprimer le message de ${row.name} ?` }))) return;
-    const { error } = await db().from("messages").delete().eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
+    try {
+      await call(deleteRow("messages", row.id));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.filter((x) => x.id !== row.id) ?? null);
     toast.success("Message supprimé");
     router.refresh();

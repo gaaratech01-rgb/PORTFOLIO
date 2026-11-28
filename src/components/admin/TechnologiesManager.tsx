@@ -6,8 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { technologySchema, type TechnologyFormValues } from "@/lib/admin-schemas";
-import { db, errorMessage, persistOrder, publish } from "@/lib/admin-api";
-import { removeImage } from "@/lib/storage";
+import { createRow, deleteRow, listRows, reorderRows, updateRow } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import { techCategories, type TechCategory, type TechnologyRow } from "@/lib/types";
 import { useConfirm } from "./ConfirmProvider";
 import { Modal } from "./Modal";
@@ -48,9 +48,12 @@ export function TechnologiesManager() {
   const preview = watch();
 
   const load = async () => {
-    const { data, error } = await db().from("technologies").select("*").order("sort_order");
-    if (error) toast.error(errorMessage(error));
-    setRows((data as TechnologyRow[]) ?? []);
+    try {
+      setRows(await call(listRows("technologies")));
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setRows([]);
+    }
   };
   useEffect(() => {
     load();
@@ -62,39 +65,39 @@ export function TechnologiesManager() {
   };
 
   const onSubmit = async (v: TechnologyFormValues) => {
-    const payload = { ...v, icon: v.icon || null, icon_url: v.icon_url || null };
-    const supabase = db();
-    const { error } =
-      editing === "new"
-        ? await supabase.from("technologies").insert({ ...payload, sort_order: (rows?.length ?? 0) + 1 })
-        : await supabase
-            .from("technologies")
-            .update(payload)
-            .eq("id", (editing as TechnologyRow).id);
-    if (error) return toast.error(errorMessage(error));
+    const payload = { ...v };
+    try {
+      await call(
+        editing === "new" ? createRow("technologies", payload) : updateRow("technologies", (editing as TechnologyRow).id, payload),
+      );
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     toast.success(editing === "new" ? "Technologie ajoutée" : "Technologie mise à jour");
     setEditing(null);
     load();
-    publish();
   };
 
   const remove = async (row: TechnologyRow) => {
     if (!(await confirm({ title: `Supprimer « ${row.name} » ?`, message: "Elle sera aussi retirée des projets qui l'utilisent." }))) return;
-    const { error } = await db().from("technologies").delete().eq("id", row.id);
-    if (error) return toast.error(errorMessage(error));
-    removeImage(row.icon_url);
+    try {
+      await call(deleteRow("technologies", row.id));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     setRows((r) => r?.filter((x) => x.id !== row.id) ?? null);
     toast.success("Technologie supprimée");
-    publish();
   };
 
   const reorder = async (next: TechnologyRow[]) => {
     const prev = rows;
     setRows(next);
     try {
-      await persistOrder(
-        "technologies",
-        next.map((r) => r.id),
+      await call(
+        reorderRows(
+          "technologies",
+          next.map((r) => r.id),
+        ),
       );
     } catch (e) {
       setRows(prev);

@@ -1,27 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Eye, FolderKanban, Inbox, MessageSquareQuote } from "lucide-react";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { getDashboard } from "@/lib/actions/admin";
 import { Badge, Card, PageHeader } from "@/components/admin/ui";
 import type { MessageRow } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 export default async function Dashboard() {
-  const supabase = await createServerSupabase();
-  const since = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
-  const head = { count: "exact" as const, head: true };
-
-  const [projects, published, unread, visits, visits7, visits30, testimonials, recent] = await Promise.all([
-    supabase.from("projects").select("id", head),
-    supabase.from("projects").select("id", head).eq("status", "published"),
-    supabase.from("messages").select("id", head).eq("status", "new"),
-    supabase.from("page_views").select("id", head),
-    supabase.from("page_views").select("id", head).gte("created_at", since(7)),
-    supabase.from("page_views").select("id", head).gte("created_at", since(30)),
-    supabase.from("testimonials").select("id", head).eq("published", true),
-    supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(5),
-  ]);
+  const res = await getDashboard();
+  if (!res.ok) throw new Error(res.error);
+  const { counts, recent: recentRows } = res.data;
+  const n = (k: string) => ({ count: counts[k] ?? 0 });
+  const [projects, published, unread, visits, visits7, visits30, testimonials] = [
+    n("projects"),
+    n("published"),
+    n("unread"),
+    n("visits"),
+    n("visits7"),
+    n("visits30"),
+    n("testimonials"),
+  ];
+  const recent = { data: recentRows };
 
   const stats = [
     { label: "Projets", value: projects.count ?? 0, sub: `${published.count ?? 0} publiés`, icon: FolderKanban, href: "/admin/projects" },

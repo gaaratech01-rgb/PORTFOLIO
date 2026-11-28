@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { login } from "@/lib/actions/admin";
 import { Button, Field, Input } from "./ui";
 
 const schema = z.object({
@@ -26,9 +26,9 @@ export function LoginForm() {
 
   const onSubmit = async (values: Values) => {
     setError(null);
-    const { error } = await getBrowserSupabase().auth.signInWithPassword(values);
-    if (error) {
-      setError(error.message === "Invalid login credentials" ? "Email ou mot de passe incorrect." : error.message);
+    const res = await login(values);
+    if (!res.ok) {
+      setError(res.error);
       return;
     }
     const next = params.get("next");

@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { SESSION_COOKIE } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
-  const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
-  return NextResponse.redirect(new URL("/admin/login", request.url), { status: 303 });
+  const response = NextResponse.redirect(new URL("/admin/login", request.url), { status: 303 });
+  response.cookies.delete(SESSION_COOKIE);
+  return response;
 }

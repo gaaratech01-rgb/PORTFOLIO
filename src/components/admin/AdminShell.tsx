@@ -17,7 +17,7 @@ import {
   BriefcaseBusiness,
   X,
 } from "lucide-react";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { logout as logoutAction } from "@/lib/actions/admin";
 import { LogoMark } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ export function AdminShell({ children, email, unread }: { children: ReactNode; e
   const [open, setOpen] = useState(false);
 
   const logout = async () => {
-    await getBrowserSupabase().auth.signOut();
+    await logoutAction();
     router.replace("/admin/login");
     router.refresh();
   };

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { uploadImage } from "@/lib/storage";
+import { uploadImage } from "@/lib/admin-client";
 import { SortableList } from "./SortableList";
 
 type Img = { url: string; alt?: string | null };

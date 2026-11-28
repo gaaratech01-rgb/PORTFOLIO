@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# ════════════════════════════════════════════════════════════════════
+#  Installation complète de devgaara.tech sur un VPS Ubuntu 22.04 / 24.04 (ou Debian 12)
+#
+#  Usage (en root, sur le VPS) :
+#    curl -fsSL https://raw.githubusercontent.com/gaaratech01-rgb/portfolio/main/deploy/setup-vps.sh -o setup-vps.sh
+#    sudo bash setup-vps.sh
+#
+#  Prérequis : les enregistrements DNS A (et AAAA si IPv6) de devgaara.tech et
+#  www.devgaara.tech pointent déjà vers l'IP du VPS.
+#
+#  Aucun secret n'est stocké dans le dépôt : le mot de passe MariaDB de l'application
+#  et AUTH_SECRET sont générés ici, le mot de passe SMTP est demandé (saisie masquée).
+# ════════════════════════════════════════════════════════════════════
+set -euo pipefail
+
+DOMAIN="devgaara.tech"
+WWW_DOMAIN="www.devgaara.tech"
+LE_EMAIL="${LE_EMAIL:-contact@devgaara.tech}"
+REPO_URL="${REPO_URL:-https://github.com/gaaratech01-rgb/portfolio.git}"
+BRANCH="${BRANCH:-main}"
+APP_USER="devgaara"
+BASE_DIR="/var/www/devgaara"
+APP_DIR="$BASE_DIR/app"
+UPLOAD_DIR="$BASE_DIR/uploads"
+DB_NAME="devgaara"
+DB_USER="devgaara"
+
+log() { printf "\n\033[1;34m▶ %s\033[0m\n" "$*"; }
+[[ $EUID -eq 0 ]] || { echo "Lancez ce script en root (sudo bash setup-vps.sh)"; exit 1; }
+
+log "Paquets système"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -y -q curl git nginx mariadb-server certbot ufw openssl ca-certificates
+
+if ! command -v node >/dev/null || [[ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]]; then
+  log "Node.js 22 LTS"
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  apt-get install -y -q nodejs
+fi
+node -v
+
+log "Utilisateur système et dossiers"
+id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --home-dir "/home/$APP_USER" --shell /usr/sbin/nologin "$APP_USER"
+mkdir -p "$UPLOAD_DIR" /var/www/certbot
+chown -R "$APP_USER:$APP_USER" "$BASE_DIR"
+
+log "Code source ($REPO_URL, branche $BRANCH)"
+if [[ -d "$APP_DIR/.git" ]]; then
+  runuser -u "$APP_USER" -- git -C "$APP_DIR" fetch --quiet origin "$BRANCH"
+  runuser -u "$APP_USER" -- git -C "$APP_DIR" checkout --quiet "$BRANCH"
+  runuser -u "$APP_USER" -- git -C "$APP_DIR" reset --hard --quiet "origin/$BRANCH"
+else
+  # Dépôt privé : utilisez une URL avec jeton GitHub en lecture seule, ou une clé de déploiement
+  runuser -u "$APP_USER" -- git clone --quiet --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
+fi
+
+log "MariaDB : base et utilisateur dédié (l'application n'utilise jamais root)"
+systemctl enable --now mariadb
+# Sur Ubuntu/Debian, root se connecte par socket sans mot de passe. Si un mot de passe
+# root a été défini, il est demandé ici (jamais enregistré sur le disque).
+if ! mariadb -e "SELECT 1" >/dev/null 2>&1; then
+  read -rsp "  Mot de passe root MariaDB : " MYSQL_PWD; echo
+  export MYSQL_PWD
+  mariadb -e "SELECT 1" >/dev/null || { echo "Connexion root MariaDB impossible"; exit 1; }
+fi
+ENV_FILE="$APP_DIR/.env"
+if [[ -f "$ENV_FILE" ]] && grep -q '^DATABASE_URL=' "$ENV_FILE"; then
+  echo "  .env existant conservé"
+else
+  DB_PASS="$(openssl rand -hex 24)"
+  mariadb <<SQL
+CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+CREATE USER IF NOT EXISTS '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
+ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+ALTER USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1';
+FLUSH PRIVILEGES;
+SQL
+
+  log "Email (SMTP Hostinger)"
+  read -rp "  Adresse email SMTP [contact@devgaara.tech] : " SMTP_USER
+  SMTP_USER="${SMTP_USER:-contact@devgaara.tech}"
+  while true; do
+    read -rsp "  Mot de passe de la boîte $SMTP_USER (saisie masquée, vide = plus tard) : " SMTP_PASSWORD; echo
+    [[ "$SMTP_PASSWORD" != *"'"* ]] && break
+    echo "  Le mot de passe ne doit pas contenir d'apostrophe (') ; modifiez-le dans hPanel ou éditez .env à la main."
+  done
+  read -rp "  Recevoir les notifications de messages sur [$SMTP_USER] : " CONTACT_EMAIL
+  CONTACT_EMAIL="${CONTACT_EMAIL:-$SMTP_USER}"
+
+  umask 077
+  cat > "$ENV_FILE" <<ENV
+NEXT_PUBLIC_SITE_URL=https://$DOMAIN
+DATABASE_URL=mysql://$DB_USER:$DB_PASS@127.0.0.1:3306/$DB_NAME
+AUTH_SECRET=$(openssl rand -hex 32)
+UPLOAD_DIR=$UPLOAD_DIR
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_USER=$SMTP_USER
+SMTP_PASSWORD='$SMTP_PASSWORD'
+SMTP_FROM='GaaraTech <$SMTP_USER>'
+CONTACT_EMAIL=$CONTACT_EMAIL
+ENV
+  chown "$APP_USER:$APP_USER" "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+  echo "  .env créé ($ENV_FILE, lisible uniquement par $APP_USER)"
+fi
+
+log "Dépendances, schéma de base et build"
+cd "$APP_DIR"
+runuser -u "$APP_USER" -- npm ci --no-audit --no-fund
+runuser -u "$APP_USER" -- npm run db:migrate
+runuser -u "$APP_USER" -- npm run build
+
+log "Service systemd"
+install -m 644 deploy/devgaara.service /etc/systemd/system/devgaara.service
+systemctl daemon-reload
+systemctl enable devgaara
+systemctl restart devgaara
+
+log "Nginx (HTTP) + certificat Let's Encrypt"
+install -m 644 deploy/nginx/devgaara-ssl.conf /etc/nginx/snippets/devgaara-ssl.conf
+rm -f /etc/nginx/sites-enabled/default
+if [[ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
+  install -m 644 deploy/nginx/devgaara.tech.http.conf /etc/nginx/sites-available/$DOMAIN
+  ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
+  nginx -t && systemctl reload nginx
+  certbot certonly --webroot -w /var/www/certbot -d "$DOMAIN" -d "$WWW_DOMAIN" \
+    --email "$LE_EMAIL" --agree-tos --no-eff-email --non-interactive
+fi
+
+log "Nginx (HTTPS)"
+install -m 644 deploy/nginx/devgaara.tech.conf /etc/nginx/sites-available/$DOMAIN
+ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
+nginx -t && systemctl reload nginx
+
+# Rechargement de Nginx après chaque renouvellement automatique du certificat
+mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+printf '#!/bin/sh\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+
+log "Pare-feu"
+ufw allow OpenSSH >/dev/null
+ufw allow 'Nginx Full' >/dev/null
+ufw --force enable >/dev/null
+ufw status | head -5
+
+log "Sauvegarde quotidienne de la base (03:15, 14 jours conservés)"
+install -m 755 deploy/backup-db.sh /usr/local/bin/devgaara-backup
+echo "15 3 * * * root /usr/local/bin/devgaara-backup" > /etc/cron.d/devgaara-backup
+
+log "Compte administrateur du site"
+if [[ "$(mariadb -N -e "SELECT COUNT(*) FROM \`$DB_NAME\`.admin_users")" == "0" ]]; then
+  runuser -u "$APP_USER" -- npm run admin:create
+else
+  echo "  Un compte admin existe déjà (npm run admin:create -- email pour en ajouter/réinitialiser)"
+fi
+
+log "Terminé ✔  https://$DOMAIN  —  admin : https://$DOMAIN/admin"

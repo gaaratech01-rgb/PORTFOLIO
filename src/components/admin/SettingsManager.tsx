@@ -6,7 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { settingsSchema, type SettingsFormValues } from "@/lib/admin-schemas";
-import { db, errorMessage, publish } from "@/lib/admin-api";
+import { getSiteSettings, saveSiteSettings } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import { locales, localeLabels, type Locale } from "@/i18n/routing";
 import type { SiteSettingsRow } from "@/lib/types";
 import { cn, parseEmphasis, tr } from "@/lib/utils";
@@ -61,9 +62,12 @@ export function SettingsManager() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await db().from("site_settings").select("*").eq("id", 1).maybeSingle();
-      if (error) toast.error(errorMessage(error));
-      const s = (data ?? {}) as Partial<SiteSettingsRow>;
+      let s: Partial<SiteSettingsRow> = {};
+      try {
+        s = (await call(getSiteSettings())) ?? {};
+      } catch (e) {
+        toast.error(errorMessage(e));
+      }
       reset({
         hero_title: { ...L, ...s.hero_title },
         hero_subtitle: { ...L, ...s.hero_subtitle },
@@ -82,11 +86,11 @@ export function SettingsManager() {
   }, [reset]);
 
   const onSubmit = async (values: SettingsFormValues) => {
-    const { error } = await db()
-      .from("site_settings")
-      .upsert({ id: 1, ...values, whatsapp: values.whatsapp.replace(/\D/g, "") });
-    if (error) return toast.error(errorMessage(error));
-    await publish();
+    try {
+      await call(saveSiteSettings(values));
+    } catch (e) {
+      return toast.error(errorMessage(e));
+    }
     reset(values);
     toast.success("Paramètres enregistrés");
   };

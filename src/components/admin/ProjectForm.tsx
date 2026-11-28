@@ -8,7 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ExternalLink, Save } from "lucide-react";
 import { toast } from "sonner";
 import { projectSchema, type ProjectFormValues } from "@/lib/admin-schemas";
-import { db, errorMessage, publish } from "@/lib/admin-api";
+import { getProjectForEdit, listRows, saveProject } from "@/lib/actions/admin";
+import { call, errorMessage } from "@/lib/admin-client";
 import { locales, localeLabels, type Locale } from "@/i18n/routing";
 import type { TechnologyRow } from "@/lib/types";
 import { techCategories } from "@/lib/types";
@@ -89,33 +90,28 @@ export function ProjectForm({ id }: { id?: string }) {
 
   useEffect(() => {
     (async () => {
-      const { data: t } = await db().from("technologies").select("*").order("sort_order");
-      setTechs((t as TechnologyRow[]) ?? []);
-      if (!id) return;
-      const { data, error } = await db()
-        .from("projects")
-        .select("*, project_images(url, alt, sort_order), project_technologies(technology_id)")
-        .eq("id", id)
-        .maybeSingle();
-      if (error || !data) {
-        toast.error(error ? errorMessage(error) : "Projet introuvable");
-        router.replace("/admin/projects");
+      try {
+        setTechs(await call(listRows("technologies")));
+        if (!id) return;
+        const data = await call(getProjectForEdit(id));
+        if (!data) throw new Error("Projet introuvable");
+        reset({
+          ...empty,
+          ...data,
+          client: data.client ?? "",
+          site_url: data.site_url ?? "",
+          title: { ...empty.title, ...data.title },
+          category: { ...empty.category, ...data.category },
+          excerpt: { ...empty.excerpt, ...data.excerpt },
+          description: { ...empty.description, ...data.description },
+          technology_ids: data.technology_ids,
+          images: data.images,
+        });
+      } catch (e) {
+        toast.error(errorMessage(e));
+        if (id) router.replace("/admin/projects");
         return;
       }
-      reset({
-        ...empty,
-        ...data,
-        client: data.client ?? "",
-        site_url: data.site_url ?? "",
-        title: { ...empty.title, ...data.title },
-        category: { ...empty.category, ...data.category },
-        excerpt: { ...empty.excerpt, ...data.excerpt },
-        description: { ...empty.description, ...data.description },
-        technology_ids: (data.project_technologies ?? []).map((pt: { technology_id: string }) => pt.technology_id),
-        images: [...(data.project_images ?? [])]
-          .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
-          .map((i: { url: string; alt: string | null }) => ({ url: i.url, alt: i.alt })),
-      });
       setLoading(false);
     })();
   }, [id, reset, router]);
@@ -141,60 +137,8 @@ export function ProjectForm({ id }: { id?: string }) {
   );
 
   const onSubmit = async (v: ProjectFormValues) => {
-    const supabase = db();
-    const row = {
-      title: v.title,
-      slug: v.slug,
-      client: v.client || null,
-      year: v.year ?? null,
-      category: v.category,
-      excerpt: v.excerpt,
-      description: v.description,
-      cover_url: v.cover_url ?? null,
-      site_url: v.site_url || null,
-      featured: v.featured,
-      status: v.status,
-    };
     try {
-      let projectId = id;
-      if (projectId) {
-        const { error } = await supabase.from("projects").update(row).eq("id", projectId);
-        if (error) throw error;
-      } else {
-        const { data: last } = await supabase
-          .from("projects")
-          .select("sort_order")
-          .order("sort_order", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        const { data, error } = await supabase
-          .from("projects")
-          .insert({ ...row, sort_order: (last?.sort_order ?? 0) + 1 })
-          .select("id")
-          .single();
-        if (error) throw error;
-        projectId = data.id;
-      }
-
-      // Synchronise technologies et galerie
-      const delT = await supabase.from("project_technologies").delete().eq("project_id", projectId);
-      if (delT.error) throw delT.error;
-      if (v.technology_ids.length) {
-        const { error } = await supabase
-          .from("project_technologies")
-          .insert(v.technology_ids.map((technology_id) => ({ project_id: projectId, technology_id })));
-        if (error) throw error;
-      }
-      const delI = await supabase.from("project_images").delete().eq("project_id", projectId);
-      if (delI.error) throw delI.error;
-      if (v.images.length) {
-        const { error } = await supabase
-          .from("project_images")
-          .insert(v.images.map((img, i) => ({ project_id: projectId, url: img.url, alt: img.alt || null, sort_order: i })));
-        if (error) throw error;
-      }
-
-      await publish();
+      const projectId = await call(saveProject(id ?? null, v));
       toast.success(id ? "Projet enregistré" : "Projet créé");
       reset(v);
       if (!id) router.replace(`/admin/projects/${projectId}`);
