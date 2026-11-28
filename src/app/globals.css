@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Thèmes (triplets RGB animés au scroll par ThemeController) ── */
+:root {
+  --bg: 11 31 58; /* #0B1F3A */
+  --fg: 248 250 252; /* #F8FAFC */
+  --muted: 148 163 184;
+  --line: 248 250 252;
+  --accent: 96 165 250;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: rgb(var(--bg));
+  }
+  body {
+    @apply bg-theme-bg font-sans text-theme-fg;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: #2563eb;
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12;
+  }
+  .section-y {
+    @apply py-24 md:py-36;
+  }
+  .glass {
+    @apply bg-theme-fg/[0.04] ring-1 ring-theme-fg/10 backdrop-blur-xl;
+  }
+}
+
+@layer utilities {
+  .text-stroke {
+    -webkit-text-stroke: 1px rgb(var(--fg) / 0.35);
+    color: transparent;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+  }
+}
+
+/* ── Lenis ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ── Curseur personnalisé ── */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select {
+  cursor: auto !important;
+}
+
+html.menu-open {
+  overflow: hidden;
+}
+
+/* ── Préchargeur : masqué si déjà vu dans la session (script inline) ── */
+html[data-intro="seen"] .preloader {
+  display: none;
+}
+/* Sans préchargeur (déjà vu), le hero est masqué jusqu'au lancement de sa timeline.
+   Au premier chargement, il est peint sous le rideau : pas de flash et LCP immédiat. */
+html[data-intro="seen"] [data-hero-anim] {
+  opacity: 0;
+}
+
+/* ── Mouvement réduit ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

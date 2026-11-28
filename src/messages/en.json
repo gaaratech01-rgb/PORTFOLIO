@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "GaaraTech — Freelance web developer in Haiti",
+    "description": "GaaraTech builds fast, elegant websites designed to convert. Freelance web developer based in Haiti, working with ambitious businesses."
+  },
+  "nav": {
+    "home": "Home",
+    "projects": "Work",
+    "about": "About",
+    "stack": "Stack",
+    "services": "Services",
+    "process": "Process",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Close",
+    "available": "Available for new projects",
+    "unavailable": "Fully booked for now",
+    "skip": "Skip to content"
+  },
+  "preloader": {
+    "label": "Loading the experience",
+    "tagline": "Websites that sell."
+  },
+  "hero": {
+    "eyebrow": "Freelance web developer — Haiti",
+    "title": "I build websites that *sell.*",
+    "subtitle": "Custom, fast and memorable websites, designed to turn your visitors into customers.",
+    "ctaProjects": "See my work",
+    "ctaWhatsapp": "Let's talk on WhatsApp",
+    "scroll": "Scroll",
+    "location": "Port-au-Prince, HT",
+    "localTime": "Local time"
+  },
+  "marquee": {
+    "label": "Services"
+  },
+  "about": {
+    "label": "About",
+    "manifesto": "I'm GaaraTech, a web developer in Haiti. I design websites that do more than look good: they build trust, load in the blink of an eye and make people want to buy. Every pixel, every line of code serves one goal — growing your business.",
+    "photoAlt": "Portrait of GaaraTech",
+    "pillars": {
+      "performance": "Performance",
+      "performanceText": "Sites optimized to load fast, even on mobile and 3G.",
+      "design": "Design",
+      "designText": "A refined visual identity that sets your brand apart.",
+      "conversion": "Conversion",
+      "conversionText": "A structure built to guide visitors all the way to contact."
+    },
+    "based": "Based in Haiti — working with clients all over the world."
+  },
+  "projects": {
+    "label": "Selected work",
+    "title": "Projects that *speak* for themselves",
+    "drag": "Keep scrolling",
+    "view": "View",
+    "empty": "Case studies are coming very soon. Meanwhile, let's talk about your project.",
+    "emptyCta": "Start a project",
+    "client": "Client",
+    "year": "Year",
+    "category": "Category",
+    "technologies": "Technologies",
+    "visit": "Visit website",
+    "back": "All projects",
+    "next": "Next project",
+    "overview": "The project",
+    "gallery": "Gallery",
+    "featured": "Featured",
+    "ctaTitle": "Want a *similar* result?",
+    "ctaButton": "Let's talk"
+  },
+  "stack": {
+    "label": "Tech stack",
+    "title": "The tools of my *craft*",
+    "categories": {
+      "language": "Languages",
+      "framework": "Frameworks",
+      "tool": "Tools",
+      "design": "Design"
+    },
+    "level": "Level"
+  },
+  "services": {
+    "label": "Services",
+    "title": "What I can do *for you*",
+    "from": "Starting at",
+    "onQuote": "On quote",
+    "cta": "Request this service"
+  },
+  "process": {
+    "label": "Process",
+    "title": "Four steps, *zero* surprises",
+    "steps": {
+      "1": {
+        "title": "Discovery",
+        "text": "We talk about your goals, your audience and your budget. I propose a clear solution and a detailed quote."
+      },
+      "2": {
+        "title": "Design",
+        "text": "I design your website's interface. You approve every page before a single line of code is written."
+      },
+      "3": {
+        "title": "Development",
+        "text": "I build a fast, secure and responsive website, with regular check-ins so you can follow progress."
+      },
+      "4": {
+        "title": "Launch",
+        "text": "I publish your website, list it on Google and train you to manage it on your own."
+      }
+    }
+  },
+  "testimonials": {
+    "label": "Testimonials",
+    "title": "They *trusted* me",
+    "prev": "Previous testimonial",
+    "next": "Next testimonial",
+    "goTo": "Go to testimonial {index}",
+    "rating": "Rating: {rating} out of 5",
+    "drag": "Drag"
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Let's talk about your *project*",
+    "subtitle": "Fill in the form or write to me directly. I reply within 24 hours.",
+    "direct": "Direct contact",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "form": {
+      "name": "Your name",
+      "namePlaceholder": "Jean Baptiste",
+      "phone": "Phone / WhatsApp",
+      "phonePlaceholder": "+509 0000-0000",
+      "type": "Project type",
+      "typePlaceholder": "Pick a type",
+      "budget": "Budget",
+      "budgetPlaceholder": "Your budget",
+      "message": "Your message",
+      "messagePlaceholder": "Tell me about your business and your goals…",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "success": "Thank you! Your message arrived safely. I'll get back to you very soon.",
+      "successWhatsapp": "Continue on WhatsApp",
+      "again": "Send another message",
+      "error": "Sending failed. Please try again or write to me directly on WhatsApp.",
+      "types": {
+        "showcase": "Showcase website",
+        "ecommerce": "Online store",
+        "landing": "Landing page",
+        "webapp": "Web application",
+        "redesign": "Website redesign",
+        "other": "Other"
+      },
+      "budgets": {
+        "lt500": "Under $500",
+        "500-1500": "$500 – $1,500",
+        "1500-3000": "$1,500 – $3,000",
+        "gt3000": "Over $3,000",
+        "unknown": "Not sure yet"
+      }
+    },
+    "errors": {
+      "name": "Please enter your name (at least 2 characters).",
+      "phone": "Please enter a valid phone number.",
+      "type": "Please pick a project type.",
+      "budget": "Please pick a budget.",
+      "message": "Your message must be at least 10 characters long."
+    }
+  },
+  "footer": {
+    "tagline": "Websites that *sell*.",
+    "cta": "Got a project in mind?",
+    "navigation": "Navigation",
+    "social": "Social",
+    "language": "Language",
+    "backToTop": "Back to top",
+    "rights": "All rights reserved.",
+    "madeIn": "Designed and built in Haiti"
+  },
+  "whatsapp": {
+    "float": "Message on WhatsApp",
+    "prefill": "Hello GaaraTech, I'd like to talk about a website project."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn't exist or has been moved.",
+    "back": "Back to home"
+  }
+}

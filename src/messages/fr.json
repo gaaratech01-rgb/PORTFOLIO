@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "GaaraTech — Développeur web freelance en Haïti",
+    "description": "GaaraTech conçoit des sites web rapides, élégants et pensés pour convertir. Développeur web freelance basé en Haïti, au service des entreprises ambitieuses."
+  },
+  "nav": {
+    "home": "Accueil",
+    "projects": "Projets",
+    "about": "À propos",
+    "stack": "Stack",
+    "services": "Services",
+    "process": "Méthode",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Fermer",
+    "available": "Disponible pour nouveaux projets",
+    "unavailable": "Agenda complet pour le moment",
+    "skip": "Aller au contenu"
+  },
+  "preloader": {
+    "label": "Chargement de l'expérience",
+    "tagline": "Des sites qui font vendre."
+  },
+  "hero": {
+    "eyebrow": "Développeur web freelance — Haïti",
+    "title": "Je crée des sites qui font *vendre.*",
+    "subtitle": "Des sites web sur mesure, rapides et mémorables, pensés pour transformer vos visiteurs en clients.",
+    "ctaProjects": "Voir mes projets",
+    "ctaWhatsapp": "Discutons sur WhatsApp",
+    "scroll": "Défiler",
+    "location": "Port-au-Prince, HT",
+    "localTime": "Heure locale"
+  },
+  "marquee": {
+    "label": "Services"
+  },
+  "about": {
+    "label": "À propos",
+    "manifesto": "Je suis GaaraTech, développeur web en Haïti. Je conçois des sites qui ne se contentent pas d'être beaux : ils inspirent confiance, chargent en un clin d'œil et donnent envie d'acheter. Chaque pixel, chaque ligne de code sert un seul but — faire grandir votre entreprise.",
+    "photoAlt": "Portrait de GaaraTech",
+    "pillars": {
+      "performance": "Performance",
+      "performanceText": "Des sites optimisés pour charger vite, même sur mobile et en 3G.",
+      "design": "Design",
+      "designText": "Une identité visuelle soignée qui distingue votre marque.",
+      "conversion": "Conversion",
+      "conversionText": "Une structure pensée pour guider vos visiteurs jusqu'au contact."
+    },
+    "based": "Basé en Haïti — je travaille avec des clients partout dans le monde."
+  },
+  "projects": {
+    "label": "Projets sélectionnés",
+    "title": "Des projets qui *parlent* d'eux-mêmes",
+    "drag": "Faites défiler",
+    "view": "Voir",
+    "empty": "Les études de cas arrivent très bientôt. En attendant, parlons de votre projet.",
+    "emptyCta": "Démarrer un projet",
+    "client": "Client",
+    "year": "Année",
+    "category": "Catégorie",
+    "technologies": "Technologies",
+    "visit": "Visiter le site",
+    "back": "Tous les projets",
+    "next": "Projet suivant",
+    "overview": "Le projet",
+    "gallery": "Galerie",
+    "featured": "À la une",
+    "ctaTitle": "Vous voulez un résultat *similaire* ?",
+    "ctaButton": "Parlons-en"
+  },
+  "stack": {
+    "label": "Stack technique",
+    "title": "Les outils de mon *artisanat*",
+    "categories": {
+      "language": "Langages",
+      "framework": "Frameworks",
+      "tool": "Outils",
+      "design": "Design"
+    },
+    "level": "Niveau"
+  },
+  "services": {
+    "label": "Services",
+    "title": "Ce que je peux faire *pour vous*",
+    "from": "À partir de",
+    "onQuote": "Sur devis",
+    "cta": "Demander ce service"
+  },
+  "process": {
+    "label": "Méthode",
+    "title": "Quatre étapes, *zéro* surprise",
+    "steps": {
+      "1": {
+        "title": "Échange",
+        "text": "On discute de vos objectifs, de votre public et de votre budget. Je vous propose une solution claire et un devis détaillé."
+      },
+      "2": {
+        "title": "Maquette",
+        "text": "Je dessine l'interface de votre site. Vous validez chaque page avant la moindre ligne de code."
+      },
+      "3": {
+        "title": "Développement",
+        "text": "Je développe un site rapide, sécurisé et responsive, avec des points réguliers pour suivre l'avancement."
+      },
+      "4": {
+        "title": "Mise en ligne",
+        "text": "Je publie votre site, je le référence sur Google et je vous forme pour le gérer en toute autonomie."
+      }
+    }
+  },
+  "testimonials": {
+    "label": "Témoignages",
+    "title": "Ils m'ont fait *confiance*",
+    "prev": "Témoignage précédent",
+    "next": "Témoignage suivant",
+    "goTo": "Aller au témoignage {index}",
+    "rating": "Note : {rating} sur 5",
+    "drag": "Glisser"
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Parlons de votre *projet*",
+    "subtitle": "Remplissez le formulaire ou écrivez-moi directement. Je réponds en moins de 24 heures.",
+    "direct": "Contact direct",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "form": {
+      "name": "Votre nom",
+      "namePlaceholder": "Jean Baptiste",
+      "phone": "Téléphone / WhatsApp",
+      "phonePlaceholder": "+509 0000-0000",
+      "type": "Type de projet",
+      "typePlaceholder": "Choisissez un type",
+      "budget": "Budget",
+      "budgetPlaceholder": "Votre budget",
+      "message": "Votre message",
+      "messagePlaceholder": "Parlez-moi de votre entreprise et de vos objectifs…",
+      "submit": "Envoyer le message",
+      "sending": "Envoi en cours…",
+      "success": "Merci ! Votre message est bien arrivé. Je vous réponds très vite.",
+      "successWhatsapp": "Continuer sur WhatsApp",
+      "again": "Envoyer un autre message",
+      "error": "L'envoi a échoué. Réessayez ou écrivez-moi directement sur WhatsApp.",
+      "types": {
+        "showcase": "Site vitrine",
+        "ecommerce": "Boutique en ligne",
+        "landing": "Landing page",
+        "webapp": "Application web",
+        "redesign": "Refonte de site",
+        "other": "Autre"
+      },
+      "budgets": {
+        "lt500": "Moins de 500 $",
+        "500-1500": "500 $ – 1 500 $",
+        "1500-3000": "1 500 $ – 3 000 $",
+        "gt3000": "Plus de 3 000 $",
+        "unknown": "Je ne sais pas encore"
+      }
+    },
+    "errors": {
+      "name": "Indiquez votre nom (2 caractères minimum).",
+      "phone": "Indiquez un numéro de téléphone valide.",
+      "type": "Choisissez un type de projet.",
+      "budget": "Choisissez un budget.",
+      "message": "Votre message doit contenir au moins 10 caractères."
+    }
+  },
+  "footer": {
+    "tagline": "Des sites web qui font *vendre*.",
+    "cta": "Un projet en tête ?",
+    "navigation": "Navigation",
+    "social": "Réseaux",
+    "language": "Langue",
+    "backToTop": "Haut de page",
+    "rights": "Tous droits réservés.",
+    "madeIn": "Conçu et développé en Haïti"
+  },
+  "whatsapp": {
+    "float": "Écrire sur WhatsApp",
+    "prefill": "Bonjour GaaraTech, j'aimerais discuter d'un projet de site web."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette page n'existe pas ou a été déplacée.",
+    "back": "Retour à l'accueil"
+  }
+}

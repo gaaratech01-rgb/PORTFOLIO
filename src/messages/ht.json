@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "GaaraTech — Devlopè web endepandan ann Ayiti",
+    "description": "GaaraTech kreye sit entènèt ki rapid, ki bèl e ki fèt pou fè lavant. Devlopè web endepandan ki baze ann Ayiti, k ap travay ak antrepriz ki gen anbisyon."
+  },
+  "nav": {
+    "home": "Akèy",
+    "projects": "Pwojè",
+    "about": "Konsènan mwen",
+    "stack": "Teknoloji",
+    "services": "Sèvis",
+    "process": "Metòd",
+    "contact": "Kontak",
+    "menu": "Meni",
+    "close": "Fèmen",
+    "available": "Disponib pou nouvo pwojè",
+    "unavailable": "Ajanda a plen pou kounye a",
+    "skip": "Ale nan kontni an"
+  },
+  "preloader": {
+    "label": "N ap chaje eksperyans lan",
+    "tagline": "Sit ki fè vann."
+  },
+  "hero": {
+    "eyebrow": "Devlopè web endepandan — Ayiti",
+    "title": "Mwen kreye sit ki fè *vann.*",
+    "subtitle": "Sit entènèt sou mezi, rapid e inoubliyab, ki fèt pou transfòme vizitè w yo an kliyan.",
+    "ctaProjects": "Gade pwojè mwen yo",
+    "ctaWhatsapp": "Ann pale sou WhatsApp",
+    "scroll": "Desann",
+    "location": "Pòtoprens, HT",
+    "localTime": "Lè lokal"
+  },
+  "marquee": {
+    "label": "Sèvis"
+  },
+  "about": {
+    "label": "Konsènan mwen",
+    "manifesto": "Mwen se GaaraTech, devlopè web ann Ayiti. Mwen kreye sit ki pa sèlman bèl : yo bay konfyans, yo chaje nan yon bat je epi yo bay moun anvi achte. Chak piksèl, chak liy kòd gen yon sèl objektif — fè antrepriz ou grandi.",
+    "photoAlt": "Pòtrè GaaraTech",
+    "pillars": {
+      "performance": "Pèfòmans",
+      "performanceText": "Sit ki optimize pou chaje vit, menm sou telefòn ak 3G.",
+      "design": "Design",
+      "designText": "Yon idantite vizyèl ki byen travay ki fè mak ou diferan.",
+      "conversion": "Konvèsyon",
+      "conversionText": "Yon estrikti ki fèt pou mennen vizitè yo jiska kontak."
+    },
+    "based": "Mwen baze ann Ayiti — mwen travay ak kliyan toupatou nan lemond."
+  },
+  "projects": {
+    "label": "Pwojè chwazi",
+    "title": "Pwojè ki *pale* pou tèt yo",
+    "drag": "Kontinye desann",
+    "view": "Gade",
+    "empty": "Etid ka yo ap rive talè. Antretan, ann pale de pwojè w la.",
+    "emptyCta": "Kòmanse yon pwojè",
+    "client": "Kliyan",
+    "year": "Ane",
+    "category": "Kategori",
+    "technologies": "Teknoloji",
+    "visit": "Vizite sit la",
+    "back": "Tout pwojè yo",
+    "next": "Pwojè swivan",
+    "overview": "Pwojè a",
+    "gallery": "Galri",
+    "featured": "An vedèt",
+    "ctaTitle": "Ou vle yon rezilta *menm jan* ?",
+    "ctaButton": "Ann pale"
+  },
+  "stack": {
+    "label": "Teknoloji",
+    "title": "Zouti *metye* mwen",
+    "categories": {
+      "language": "Langaj",
+      "framework": "Framework",
+      "tool": "Zouti",
+      "design": "Design"
+    },
+    "level": "Nivo"
+  },
+  "services": {
+    "label": "Sèvis",
+    "title": "Sa mwen ka fè *pou ou*",
+    "from": "Apati",
+    "onQuote": "Sou devi",
+    "cta": "Mande sèvis sa a"
+  },
+  "process": {
+    "label": "Metòd",
+    "title": "Kat etap, *zewo* sipriz",
+    "steps": {
+      "1": {
+        "title": "Echanj",
+        "text": "Nou pale de objektif ou, piblik ou ak bidjè ou. Mwen pwopoze w yon solisyon klè ak yon devi detaye."
+      },
+      "2": {
+        "title": "Maket",
+        "text": "Mwen desinen entèfas sit ou a. Ou valide chak paj anvan nou ekri menm yon liy kòd."
+      },
+      "3": {
+        "title": "Devlopman",
+        "text": "Mwen devlope yon sit rapid, ki an sekirite e ki responsive, ak rankont regilye pou w swiv avansman an."
+      },
+      "4": {
+        "title": "Mete an liy",
+        "text": "Mwen pibliye sit ou a, mwen mete l sou Google epi mwen fòme w pou jere l poukont ou."
+      }
+    }
+  },
+  "testimonials": {
+    "label": "Temwayaj",
+    "title": "Yo te fè m *konfyans*",
+    "prev": "Temwayaj anvan an",
+    "next": "Temwayaj apre a",
+    "goTo": "Ale nan temwayaj {index}",
+    "rating": "Nòt : {rating} sou 5",
+    "drag": "Glise"
+  },
+  "contact": {
+    "label": "Kontak",
+    "title": "Ann pale de *pwojè* w",
+    "subtitle": "Ranpli fòmilè a oswa ekri m dirèkteman. Mwen reponn nan mwens pase 24 èdtan.",
+    "direct": "Kontak dirèk",
+    "whatsapp": "WhatsApp",
+    "email": "Imèl",
+    "form": {
+      "name": "Non w",
+      "namePlaceholder": "Jean Baptiste",
+      "phone": "Telefòn / WhatsApp",
+      "phonePlaceholder": "+509 0000-0000",
+      "type": "Kalite pwojè",
+      "typePlaceholder": "Chwazi yon kalite",
+      "budget": "Bidjè",
+      "budgetPlaceholder": "Bidjè w",
+      "message": "Mesaj ou",
+      "messagePlaceholder": "Pale m de antrepriz ou ak objektif ou…",
+      "submit": "Voye mesaj la",
+      "sending": "N ap voye l…",
+      "success": "Mèsi ! Mesaj ou a byen rive. M ap reponn ou byen vit.",
+      "successWhatsapp": "Kontinye sou WhatsApp",
+      "again": "Voye yon lòt mesaj",
+      "error": "Mesaj la pa t pase. Eseye ankò oswa ekri m dirèkteman sou WhatsApp.",
+      "types": {
+        "showcase": "Sit vitrin",
+        "ecommerce": "Boutik an liy",
+        "landing": "Landing page",
+        "webapp": "Aplikasyon web",
+        "redesign": "Refè yon sit",
+        "other": "Lòt"
+      },
+      "budgets": {
+        "lt500": "Mwens pase 500 $",
+        "500-1500": "500 $ – 1 500 $",
+        "1500-3000": "1 500 $ – 3 000 $",
+        "gt3000": "Plis pase 3 000 $",
+        "unknown": "Mwen poko konnen"
+      }
+    },
+    "errors": {
+      "name": "Ekri non w (omwen 2 karaktè).",
+      "phone": "Ekri yon nimewo telefòn ki valab.",
+      "type": "Chwazi yon kalite pwojè.",
+      "budget": "Chwazi yon bidjè.",
+      "message": "Mesaj ou a dwe gen omwen 10 karaktè."
+    }
+  },
+  "footer": {
+    "tagline": "Sit entènèt ki fè *vann*.",
+    "cta": "Ou gen yon pwojè nan tèt ou ?",
+    "navigation": "Navigasyon",
+    "social": "Rezo sosyal",
+    "language": "Lang",
+    "backToTop": "Monte anwo",
+    "rights": "Tout dwa rezève.",
+    "madeIn": "Fèt e devlope ann Ayiti"
+  },
+  "whatsapp": {
+    "float": "Ekri sou WhatsApp",
+    "prefill": "Bonjou GaaraTech, mwen ta renmen pale de yon pwojè sit entènèt."
+  },
+  "notFound": {
+    "title": "Paj la pa egziste",
+    "text": "Paj sa a pa egziste oswa yo deplase l.",
+    "back": "Retounen lakay"
+  }
+}
