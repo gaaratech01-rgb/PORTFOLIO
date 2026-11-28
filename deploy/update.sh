@@ -11,8 +11,11 @@ runuser -u devgaara -- git reset --hard --quiet "origin/$BRANCH"
 runuser -u devgaara -- npm ci --no-audit --no-fund
 runuser -u devgaara -- npm run db:migrate
 runuser -u devgaara -- npm run build
-install -m 644 deploy/devgaara.service /etc/systemd/system/devgaara.service
-install -m 644 deploy/nginx/devgaara.tech.conf /etc/nginx/sites-available/devgaara.tech
+# Conserve le port choisi à l'installation
+APP_PORT="$(grep -oP '(?<=-p )[0-9]+' /etc/systemd/system/devgaara.service | head -1 || echo 3000)"
+render() { sed -e "s/localhost:3000/localhost:$APP_PORT/g" -e "s/-p 3000/-p $APP_PORT/g" -e "s/PORT=3000/PORT=$APP_PORT/g" "$1"; }
+render deploy/devgaara.service > /etc/systemd/system/devgaara.service
+render deploy/nginx/devgaara.tech.conf > /etc/nginx/sites-available/devgaara.tech
 install -m 644 deploy/nginx/devgaara-ssl.conf /etc/nginx/snippets/devgaara-ssl.conf
 systemctl daemon-reload
 systemctl restart devgaara

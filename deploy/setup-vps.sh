@@ -25,6 +25,9 @@ APP_DIR="$BASE_DIR/app"
 UPLOAD_DIR="$BASE_DIR/uploads"
 DB_NAME="devgaara"
 DB_USER="devgaara"
+# Port local de l'application : 3000 par défaut, ou le premier port libre si 3000 est déjà pris
+# (autres applications pm2/Node sur le même VPS). Forçable : APP_PORT=3100 bash setup-vps.sh
+APP_PORT="${APP_PORT:-}"
 
 log() { printf "\n\033[1;34m▶ %s\033[0m\n" "$*"; }
 [[ $EUID -eq 0 ]] || { echo "Lancez ce script en root (sudo bash setup-vps.sh)"; exit 1; }
@@ -116,7 +119,19 @@ runuser -u "$APP_USER" -- npm run db:migrate
 runuser -u "$APP_USER" -- npm run build
 
 log "Service systemd"
-install -m 644 deploy/devgaara.service /etc/systemd/system/devgaara.service
+systemctl stop devgaara 2>/dev/null || true
+PREVIOUS_PORT=""
+[[ -f /etc/systemd/system/devgaara.service ]] && PREVIOUS_PORT="$(grep -oP '(?<=-p )[0-9]+' /etc/systemd/system/devgaara.service | head -1 || true)"
+if [[ -z "$APP_PORT" ]]; then
+  for candidate in $PREVIOUS_PORT 3000 $(seq 3100 3199); do
+    if ! ss -ltnH "( sport = :$candidate )" | grep -q .; then APP_PORT="$candidate"; break; fi
+  done
+fi
+echo "  Port local de l'application : $APP_PORT"
+# Les fichiers du dépôt utilisent 3000 : on applique le port choisi
+render() { sed -e "s/localhost:3000/localhost:$APP_PORT/g" -e "s/-p 3000/-p $APP_PORT/g" -e "s/PORT=3000/PORT=$APP_PORT/g" "$1"; }
+render deploy/devgaara.service > /etc/systemd/system/devgaara.service
+chmod 644 /etc/systemd/system/devgaara.service
 systemctl daemon-reload
 systemctl enable devgaara
 systemctl restart devgaara
@@ -125,15 +140,29 @@ log "Nginx (HTTP) + certificat Let's Encrypt"
 install -m 644 deploy/nginx/devgaara-ssl.conf /etc/nginx/snippets/devgaara-ssl.conf
 rm -f /etc/nginx/sites-enabled/default
 if [[ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
-  install -m 644 deploy/nginx/devgaara.tech.http.conf /etc/nginx/sites-available/$DOMAIN
+  render deploy/nginx/devgaara.tech.http.conf > /etc/nginx/sites-available/$DOMAIN
   ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
   nginx -t && systemctl reload nginx
+  # Vérifie que le domaine pointe bien vers CE serveur avant de solliciter Let's Encrypt
+  TOKEN="check-$(openssl rand -hex 8)"
+  mkdir -p /var/www/certbot/.well-known/acme-challenge
+  echo "$TOKEN" > "/var/www/certbot/.well-known/acme-challenge/$TOKEN"
+  for host in "$DOMAIN" "$WWW_DOMAIN"; do
+    if [[ "$(curl -4 -fsS -m 10 "http://$host/.well-known/acme-challenge/$TOKEN" 2>/dev/null)" != "$TOKEN" ]]; then
+      echo "✗ http://$host ne répond pas depuis ce serveur."
+      echo "  IP de ce VPS : $(curl -4 -s -m 5 ifconfig.me) — IP du DNS : $(getent ahostsv4 "$host" | awk 'NR==1{print $1}')"
+      echo "  Corrigez l'enregistrement DNS (A @ → IP du VPS, CNAME www → $DOMAIN), attendez la propagation, puis relancez."
+      rm -f "/var/www/certbot/.well-known/acme-challenge/$TOKEN"
+      exit 1
+    fi
+  done
+  rm -f "/var/www/certbot/.well-known/acme-challenge/$TOKEN"
   certbot certonly --webroot -w /var/www/certbot -d "$DOMAIN" -d "$WWW_DOMAIN" \
     --email "$LE_EMAIL" --agree-tos --no-eff-email --non-interactive
 fi
 
 log "Nginx (HTTPS)"
-install -m 644 deploy/nginx/devgaara.tech.conf /etc/nginx/sites-available/$DOMAIN
+render deploy/nginx/devgaara.tech.conf > /etc/nginx/sites-available/$DOMAIN
 ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
 nginx -t && systemctl reload nginx
 
@@ -143,10 +172,15 @@ printf '#!/bin/sh\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/de
 chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 
 log "Pare-feu"
-ufw allow OpenSSH >/dev/null
-ufw allow 'Nginx Full' >/dev/null
-ufw --force enable >/dev/null
-ufw status | head -5
+# Le VPS peut héberger d'autres services : on n'active jamais UFW automatiquement,
+# on ajoute seulement les règles nécessaires s'il est déjà actif.
+if ufw status | grep -q "Status: active"; then
+  ufw allow OpenSSH >/dev/null
+  ufw allow 'Nginx Full' >/dev/null
+  echo "  UFW actif : SSH, 80 et 443 autorisés"
+else
+  echo "  UFW inactif : laissé tel quel (le port $APP_PORT n'écoute que sur localhost)"
+fi
 
 log "Sauvegarde quotidienne de la base (03:15, 14 jours conservés)"
 install -m 755 deploy/backup-db.sh /usr/local/bin/devgaara-backup
