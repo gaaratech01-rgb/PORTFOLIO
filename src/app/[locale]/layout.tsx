@@ -23,6 +23,8 @@ export const viewport: Viewport = {
   themeColor: "#0B1F3A",
   width: "device-width",
   initialScale: 1,
+  // Plein écran sous l'encoche / Dynamic Island ; les marges « safe-area » sont gérées en CSS
+  viewportFit: "cover",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     twitter: { card: "summary_large_image", title, description, images: [ogImage] },
     icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
     formatDetection: { telephone: false },
+    appleWebApp: { capable: true, title: "GaaraTech", statusBarStyle: "black-translucent" },
   };
 }
 

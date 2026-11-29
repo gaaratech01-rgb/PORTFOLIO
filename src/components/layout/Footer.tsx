@@ -32,7 +32,10 @@ export async function Footer({ settings, items }: { settings: SettingsView; item
   const year = new Date().getFullYear();
 
   return (
-    <footer data-theme="dark" className="relative overflow-hidden border-t border-theme-fg/10 pb-8 pt-20 md:pt-32">
+    <footer
+      data-theme="dark"
+      className="relative overflow-hidden border-t border-theme-fg/10 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-20 md:pb-10 md:pt-32"
+    >
       <div className="container-x">
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <div>
@@ -136,7 +139,18 @@ export async function Footer({ settings, items }: { settings: SettingsView; item
           <p>
             © {year} GaaraTech. {t("rights")} <span className="hidden md:inline">— {t("madeIn")} 🇭🇹</span>
           </p>
-          <BackToTop label={t("backToTop")} />
+          <div className="flex items-center gap-6">
+            {/* Attribution requise par la licence CC BY 4.0 de la base de géolocalisation (langue par pays) */}
+            <a
+              href="https://db-ip.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-theme-fg/40 transition-colors hover:text-theme-fg/70"
+            >
+              IP Geolocation by DB-IP
+            </a>
+            <BackToTop label={t("backToTop")} />
+          </div>
         </div>
       </div>
     </footer>

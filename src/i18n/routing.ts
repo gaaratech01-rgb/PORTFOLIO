@@ -14,7 +14,8 @@ export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: "as-needed",
-  // Pas de redirection automatique selon le navigateur : le français est servi à la racine
-  // (aucune latence de redirection depuis WhatsApp), le visiteur change de langue d'un clic.
-  localeDetection: false,
+  // Détection à la première visite (pays + navigateur, voir src/middleware.ts) ;
+  // le choix manuel est ensuite mémorisé un an.
+  localeDetection: true,
+  localeCookie: { maxAge: 60 * 60 * 24 * 365 },
 });

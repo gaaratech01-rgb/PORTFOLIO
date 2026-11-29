@@ -188,6 +188,11 @@ log "Sauvegarde quotidienne de la base (03:15, 14 jours conservés)"
 install -m 755 deploy/backup-db.sh /usr/local/bin/devgaara-backup
 echo "15 3 * * * root /usr/local/bin/devgaara-backup" > /etc/cron.d/devgaara-backup
 
+log "Géolocalisation (langue par défaut selon le pays) — base DB-IP mise à jour chaque mois"
+install -m 755 deploy/update-geoip.sh /usr/local/bin/devgaara-geoip
+/usr/local/bin/devgaara-geoip
+echo "30 4 3 * * root /usr/local/bin/devgaara-geoip" > /etc/cron.d/devgaara-geoip
+
 log "Compte administrateur du site"
 if [[ "$(mariadb -N -e "SELECT COUNT(*) FROM \`$DB_NAME\`.admin_users")" == "0" ]]; then
   runuser -u "$APP_USER" -- npm run admin:create

@@ -27,7 +27,7 @@ export function WhatsAppFloat({ number }: { number: string }) {
       aria-label={t("float")}
       data-cursor="hover"
       className={cn(
-        "group fixed bottom-5 right-5 z-[800] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-night-950 shadow-[0_10px_40px_-10px_rgba(37,211,102,0.8)] transition-all duration-700 ease-expo md:bottom-8 md:right-8 md:h-16 md:w-16",
+        "group fixed bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] right-[max(1.25rem,env(safe-area-inset-right))] z-[800] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-night-950 shadow-[0_10px_40px_-10px_rgba(37,211,102,0.8)] transition-all duration-700 ease-expo md:bottom-8 md:right-8 md:h-16 md:w-16",
         shown && !menuOpen ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 scale-75 opacity-0",
       )}
     >

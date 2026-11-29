@@ -20,4 +20,7 @@ install -m 644 deploy/nginx/devgaara-ssl.conf /etc/nginx/snippets/devgaara-ssl.c
 systemctl daemon-reload
 systemctl restart devgaara
 nginx -t && systemctl reload nginx
+install -m 755 deploy/update-geoip.sh /usr/local/bin/devgaara-geoip
+[[ -f /var/lib/devgaara/geoip-country.mmdb ]] || /usr/local/bin/devgaara-geoip
+[[ -f /etc/cron.d/devgaara-geoip ]] || echo "30 4 3 * * root /usr/local/bin/devgaara-geoip" > /etc/cron.d/devgaara-geoip
 echo "✔ Site mis à jour ($(git rev-parse --short HEAD))"

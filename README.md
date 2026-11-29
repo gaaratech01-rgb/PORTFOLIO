@@ -237,8 +237,14 @@ Toutes les actions affichent une notification de succès ou d'erreur ; chaque su
 - **Contenu traduisible** : les champs des projets, services, témoignages et paramètres sont du JSON `{ fr, en, ht }`
   (onglets par langue dans l'admin, repli automatique sur le français). La table `translations` surcharge les textes
   d'interface de `src/messages/*.json`, fusionnés à la volée dans `src/i18n/request.ts`.
-- **Langues** : français à la racine (`/`), anglais sous `/en`, créole sous `/ht`. Pas de redirection automatique
-  selon le navigateur : aucune latence pour les visiteurs venant de WhatsApp, et le sélecteur garde la page courante.
+- **Langues** : français à la racine (`/`), anglais sous `/en`, créole sous `/ht`. À la **première visite**, la langue
+  est choisie automatiquement (`src/lib/locale-detect.ts`) :
+  1. téléphone réglé en créole → Kreyòl ;
+  2. **pays** du visiteur (géolocalisation IP locale, base DB-IP mise à jour chaque mois par `deploy/update-geoip.sh`) :
+     Haïti et pays francophones → français, États-Unis et pays anglophones → anglais ;
+  3. sinon la langue du navigateur, sinon le français.
+  Le choix fait avec le sélecteur de langue est mémorisé un an et toujours prioritaire. Les robots (Google…) et les
+  aperçus de liens (WhatsApp…) ne sont jamais redirigés : la version française reste indexée à la racine.
 - **Données publiques** lues côté serveur (pool `mysql2`), pages statiques régénérées (ISR, 5 min) et
   **immédiatement** après chaque enregistrement dans l'admin (`revalidatePath`).
 - **Authentification** : mot de passe bcrypt (coût 12), session JWT HS256 signée avec `AUTH_SECRET` dans un cookie
@@ -282,8 +288,10 @@ Toutes les actions affichent une notification de succès ou d'erreur ; chaque su
 
 - **prefers-reduced-motion** : Lenis et le curseur personnalisé sont désactivés, les animations GSAP sont remplacées
   par leur état final, le fond 3D ne tourne plus en continu (rendu à la demande), les transitions CSS sont neutralisées.
-- **Mobile d'abord** : liste verticale des projets sur mobile, menu plein écran, cibles tactiles larges,
-  aucun débordement horizontal (vérifié à 390 px), bouton WhatsApp flottant sur toutes les pages publiques.
+- **Mobile d'abord / iPhone** : `viewport-fit=cover` et marges *safe-area* (encoche, Dynamic Island, barre d'accueil,
+  paysage), champs en 16 px (pas de zoom automatique de Safari), cibles tactiles de 44 px, pas de surbrillance au toucher,
+  liste verticale des projets, stack en deux colonnes, menu plein écran défilable en paysage, aucun débordement
+  horizontal (vérifié sur iPhone SE, 13, 15 Pro Max et en paysage), bouton WhatsApp flottant sur toutes les pages.
 - **Performance** :
   - Three.js chargé dynamiquement après l'intro, en pause hors écran, densité réduite sur mobile.
   - Animations de scroll installées après l'intro, pendant un temps libre du navigateur (`useDeferredGSAP`).

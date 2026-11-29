@@ -61,7 +61,7 @@ export function Header({ available, whatsapp, items }: { available: boolean; wha
       </a>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-[900] transition-[transform,opacity] duration-700 ease-expo",
+          "pt-safe px-safe fixed inset-x-0 top-0 z-[900] transition-[transform,opacity] duration-700 ease-expo",
           (hidden && !open) || !introDone ? "-translate-y-full" : "translate-y-0",
           !introDone && "opacity-0",
         )}
@@ -144,7 +144,7 @@ export function Header({ available, whatsapp, items }: { available: boolean; wha
         aria-hidden={!open}
         inert={!open}
         className={cn(
-          "fixed inset-0 z-[850] flex flex-col bg-night-950 px-6 pb-8 pt-28 text-paper transition-[clip-path,visibility] duration-[800ms] ease-in-out-expo lg:hidden",
+          "fixed inset-0 z-[850] flex flex-col overflow-y-auto overscroll-contain bg-night-950 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[calc(6.5rem+env(safe-area-inset-top))] text-paper transition-[clip-path,visibility] duration-[800ms] ease-in-out-expo lg:hidden",
           open ? "visible [clip-path:circle(150%_at_90%_4%)]" : "invisible [clip-path:circle(0%_at_90%_4%)]",
         )}
       >
@@ -159,7 +159,7 @@ export function Header({ available, whatsapp, items }: { available: boolean; wha
                   <TransitionLink
                     href={item.href}
                     onClick={close}
-                    className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.5rem,12vw,4.5rem)] font-bold leading-[1.05] tracking-tight"
+                    className="flex items-baseline gap-4 py-1.5 font-display text-[clamp(2.25rem,11vw,4.5rem)] font-bold leading-[1.05] tracking-tight [@media(max-height:600px)]:text-[clamp(1.75rem,8vh,2.5rem)]"
                   >
                     <span className="font-sans text-sm font-normal text-brand-light">0{i + 1}</span>
                     {t(item.key)}

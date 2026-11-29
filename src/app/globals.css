@@ -22,7 +22,25 @@
   }
   body {
     @apply bg-theme-bg font-sans text-theme-fg;
+    /* hidden : repli iOS < 16 ; clip : n'empêche pas position: sticky */
+    overflow-x: hidden;
     overflow-x: clip;
+  }
+  /* iOS : pas de surbrillance grise au toucher, pas de délai de double-tap */
+  a,
+  button,
+  label,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  /* iOS zoome sur les champs < 16 px : on garantit 16 px sur mobile */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
   }
   ::selection {
     background: #2563eb;
@@ -44,6 +62,21 @@
 @layer components {
   .container-x {
     @apply mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12;
+    /* iPhone en paysage : on reste à l'écart de l'encoche */
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+  @media (min-width: 640px) {
+    .container-x {
+      padding-left: max(2rem, env(safe-area-inset-left));
+      padding-right: max(2rem, env(safe-area-inset-right));
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-x {
+      padding-left: max(3rem, env(safe-area-inset-left));
+      padding-right: max(3rem, env(safe-area-inset-right));
+    }
   }
   .section-y {
     @apply py-24 md:py-36;
@@ -54,6 +87,17 @@
 }
 
 @layer utilities {
+  /* Zones sûres iPhone (encoche, Dynamic Island, barre d'accueil) */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .px-safe {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
   .text-stroke {
     -webkit-text-stroke: 1px rgb(var(--fg) / 0.35);
     color: transparent;

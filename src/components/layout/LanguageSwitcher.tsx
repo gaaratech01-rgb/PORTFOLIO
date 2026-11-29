@@ -16,6 +16,8 @@ export function LanguageSwitcher({ className, long = false }: { className?: stri
 
   const change = (locale: Locale) => {
     if (locale === current) return;
+    // Mémorise le choix (prioritaire sur la détection automatique par pays / navigateur)
+    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
     startTransition(() => {
       // @ts-expect-error -- les params dynamiques ([slug]) sont transmis tels quels
       router.replace({ pathname, params }, { locale, scroll: false });
@@ -32,7 +34,8 @@ export function LanguageSwitcher({ className, long = false }: { className?: stri
           aria-pressed={locale === current}
           lang={locale}
           className={cn(
-            "rounded-full px-3 py-1.5 font-display text-xs font-medium uppercase tracking-wider transition-colors duration-300",
+            "rounded-full font-display text-xs font-medium uppercase tracking-wider transition-colors duration-300",
+            long ? "min-h-11 px-4 py-2 md:min-h-0 md:px-3 md:py-1.5" : "px-3 py-1.5",
             locale === current ? "bg-brand text-white" : "text-theme-fg/60 hover:bg-theme-fg/10 hover:text-theme-fg",
           )}
         >
